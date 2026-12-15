@@ -1,0 +1,27 @@
+name: Telegram test
+
+# Sends a test message to your Telegram bot.
+# Run it by hand: Actions tab > Telegram test > Run workflow.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/telegram-test-trigger"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Get the code
+        run: git clone --depth 1 "https://github.com/${{ github.repository }}" repo
+      - name: Send Telegram test
+        working-directory: repo
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 tools/telegram_test.py
